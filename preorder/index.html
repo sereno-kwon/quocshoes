@@ -220,7 +220,7 @@ input[type="number"] { -moz-appearance: textfield; }
   <div class="facts" aria-label="프리오더 일정">
     <div class="fact"><div class="k">주문 마감</div><div class="v" id="fDeadline">1.31</div><div class="s" id="fCountdown">2027 일요일 23:59까지 · 1월 1일 주문 시작</div></div>
     <div class="fact"><div class="k">입고 예정</div><div class="v" id="fArrival">2027년 2월</div><div class="s">입고 후 순차 출고</div></div>
-    <div class="fact"><div class="k">선오더 마진</div><div class="v" id="fBenefit">40%</div><div class="s" id="fBenefitSub">Motion·양말 50% · 마감 후 공급가 70%</div></div>
+    <div class="fact"><div class="k">선오더 마진</div><div class="v" id="fBenefit">44%</div><div class="s" id="fBenefitSub">슈즈 기준 · 액세서리 40% · Motion·양말 50% · 마감 후 공급가 70%</div></div>
   </div>
 </div></header>
 
@@ -265,7 +265,7 @@ input[type="number"] { -moz-appearance: textfield; }
   <div class="no">04</div>
   <h2 class="t"><span class="en">Notes</span><span class="ko">유의사항</span></h2>
   <div class="sec-body"><ul class="notes" id="notes">
-    <li>마감 후 일반 공급가는 소비자가의 70%입니다. 마감일까지 주문하시는 선오더는 마진 40%(공급가 60%)가 적용되며, Motion과 양말은 공급가 50%입니다. 부가세 등 세부 조건은 주문 확인 시 안내드립니다.</li>
+    <li>마감 후 일반 공급가는 소비자가의 70%입니다. 마감일까지 주문하시는 선오더는 슈즈 마진 44%(공급가 56%), 액세서리 마진 40%(공급가 60%)가 적용되며, Motion과 양말은 공급가 50%입니다. 부가세 등 세부 조건은 주문 확인 시 안내드립니다.</li>
     <li>M4, Gran Racer, Gran Tourer III는 세 모델 합계 최소 10족부터 주문하실 수 있으며, 모델과 컬러, 사이즈는 자유롭게 조합하실 수 있습니다. Motion은 최소 수량 없이 주문하실 수 있습니다.</li>
     <li>프리오더 상품은 입고 예정월 기준이며, 제조사 사정에 따라 일정이 변동될 수 있습니다.</li>
     <li>주문서를 카카오톡 채널로 보내 주시면 담당자가 확인 후 최종 수량과 금액을 회신해 드립니다.</li>
@@ -303,12 +303,13 @@ const CONFIG = {
   arrival: "2027년 2월",
   minShoesTotal: 10,
   supplyRate: 0.7,
-  preorderMargin: 0.4,
+  preorderMargin: 0.44,      // 슈즈 선오더 마진 (공급가 56%)
+  accessoryMargin: 0.4,      // 액세서리 선오더 마진 (공급가 60%). Motion·양말은 상품별 rate 0.5
   kakaoUrl: "https://pf.kakao.com/_NFnBj/chat",
   phone: "02-516-8465"
 };
 const NOTES = [
-  "마감 후 일반 공급가는 소비자가의 70%입니다. 마감일까지 주문하시는 선오더는 마진 40%(공급가 60%)가 적용되며, Motion과 양말은 공급가 50%입니다. 부가세 등 세부 조건은 주문 확인 시 안내드립니다.",
+  "마감 후 일반 공급가는 소비자가의 70%입니다. 마감일까지 주문하시는 선오더는 슈즈 마진 44%(공급가 56%), 액세서리 마진 40%(공급가 60%)가 적용되며, Motion과 양말은 공급가 50%입니다. 부가세 등 세부 조건은 주문 확인 시 안내드립니다.",
   "M4, Gran Racer, Gran Tourer III는 세 모델 합계 최소 10족부터 주문하실 수 있으며, 모델과 컬러, 사이즈는 자유롭게 조합하실 수 있습니다. Motion은 최소 수량 없이 주문하실 수 있습니다.",
   "프리오더 상품은 입고 예정월 기준이며, 제조사 사정에 따라 일정이 변동될 수 있습니다.",
   "주문서를 카카오톡 채널로 보내 주시면 담당자가 확인 후 최종 수량과 금액을 회신해 드립니다.",
@@ -324,9 +325,10 @@ const startAt = new Date(CONFIG.start);
 const started = () => Date.now() >= startAt.getTime();
 const money = (n) => Math.round(n).toLocaleString("ko-KR") + "원";
 const regular = (p) => Math.round(p.msrp * CONFIG.supplyRate);
-const supply = (p) => open() ? Math.round(p.msrp * (p.rate || (1 - CONFIG.preorderMargin))) : regular(p);
-const marginPct = (p) => Math.round((1 - (p.rate || (1 - CONFIG.preorderMargin))) * 100);
 const isShoe = (p) => p.cat.indexOf("Shoes") === 0;
+const preRate = (p) => p.rate || (1 - (isShoe(p) ? CONFIG.preorderMargin : CONFIG.accessoryMargin));
+const supply = (p) => open() ? Math.round(p.msrp * preRate(p)) : regular(p);
+const marginPct = (p) => Math.round((1 - preRate(p)) * 100);
 const unit = (p) => isShoe(p) ? "족" : "개";
 const group = (p) => p.cat.replace("Shoes ", "");
 const cleanLabel = (l) => (l === "One Size" || l.indexOf("(") > -1) ? l : l.replace(/^(\S+)\s+(.*)$/, "$1 ($2)");
@@ -348,7 +350,7 @@ function header() {
   const toStart = kstDay(startAt.getTime()) - kstDay(Date.now());
   $("fCountdown").textContent = !started() ? CONFIG.deadlineSub + " · " + CONFIG.startLabel + " 주문 시작 (D-" + toStart + ")" : open() ? CONFIG.deadlineSub + " · " + (days <= 0 ? "오늘 마감" : "D-" + days) : "마감되었습니다";
   if (!open()) { $("fBenefit").textContent = "종료"; $("fBenefitSub").textContent = "일반 공급가(소비자가 70%)로 주문"; }
-  else { $("fBenefit").textContent = Math.round(CONFIG.preorderMargin * 100) + "%"; $("fBenefitSub").textContent = "Motion·양말 50% · 마감 후 공급가 70%"; }
+  else { $("fBenefit").textContent = Math.round(CONFIG.preorderMargin * 100) + "%"; $("fBenefitSub").textContent = "슈즈 기준 · 액세서리 " + Math.round(CONFIG.accessoryMargin * 100) + "% · Motion·양말 50% · 마감 후 공급가 70%"; }
   $("kakaoLink").href = CONFIG.kakaoUrl;
   $("phoneTxt").textContent = CONFIG.phone;
   $("phoneTxt").href = "tel:" + CONFIG.phone.replace(/[^0-9]/g, "");
@@ -449,7 +451,7 @@ function orderText() {
   L.push("");
   L.push("슈즈 " + s.shoes + "족 / 액세서리 " + s.acc + "개");
   L.push("공급가 합계: " + money(s.sum));
-  if (open()) L.push("선오더 적용: 마진 " + Math.round(CONFIG.preorderMargin * 100) + "% (Motion·양말 50%)");
+  if (open()) L.push("선오더 적용: 슈즈 마진 " + Math.round(CONFIG.preorderMargin * 100) + "%, 액세서리 " + Math.round(CONFIG.accessoryMargin * 100) + "% (Motion·양말 50%)");
   return L.join("\n");
 }
 
