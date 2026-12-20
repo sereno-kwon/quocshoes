@@ -42,7 +42,7 @@
 }
 </script>
 <!-- 원본: rubisupply.com/quoc-preorder-2 (아임웹 코드 위젯, 2026-12-20 옮김). 디자인·문구·상품 데이터·계산 로직은 원본 그대로이고,
-     아임웹용 Shadow DOM 래퍼만 걷어내 일반 페이지로 바꿨습니다. 마감일·입고월·공급율은 아래 CONFIG, 상품은 PRODUCTS, 유의사항은 NOTES에서 고칩니다. -->
+     아임웹용 Shadow DOM 래퍼만 걷어내 일반 페이지로 바꿨습니다. 2027 일정: 1월 1일 시작, 1월 31일 마감 (시작 전에는 입력·저장만 되고 복사는 1월 1일부터). 마감일·입고월·공급율은 아래 CONFIG, 상품은 PRODUCTS, 유의사항은 NOTES에서 고칩니다. -->
 <style>
 @font-face{font-family:'RS Latin';src:url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/woff2/Pretendard-Regular.woff2') format('woff2');font-weight:400;font-style:normal;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+2074,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 @font-face{font-family:'RS Dream';src:url('https://fastly.jsdelivr.net/gh/projectnoonnu/noonfonts_six@1.2/S-CoreDream-4Regular.woff') format('woff');font-weight:400;font-style:normal;font-display:swap}
@@ -218,7 +218,7 @@ input[type="number"] { -moz-appearance: textfield; }
   <h1 class="t"><span class="en">QUOC 2027 Order Form</span><span class="ko">QUOC 프리오더 주문서</span></h1>
   <p class="lede">루비서플라이 거래처 전용 주문서입니다. 슈즈와 액세서리를 컬러, 사이즈별로 선택하시면 공급가 합계가 계산되고, 마감일까지 주문하시면 선오더 마진이 적용됩니다.</p>
   <div class="facts" aria-label="프리오더 일정">
-    <div class="fact"><div class="k">주문 마감</div><div class="v" id="fDeadline">11.30</div><div class="s" id="fCountdown">2026 월요일 23:59까지</div></div>
+    <div class="fact"><div class="k">주문 마감</div><div class="v" id="fDeadline">1.31</div><div class="s" id="fCountdown">2027 일요일 23:59까지 · 1월 1일 주문 시작</div></div>
     <div class="fact"><div class="k">입고 예정</div><div class="v" id="fArrival">2027년 2월</div><div class="s">입고 후 순차 출고</div></div>
     <div class="fact"><div class="k">선오더 마진</div><div class="v" id="fBenefit">40%</div><div class="s" id="fBenefitSub">Motion·양말 50% · 마감 후 공급가 70%</div></div>
   </div>
@@ -295,9 +295,11 @@ input[type="number"] { -moz-appearance: textfield; }
 <script>
 (function () {
 const CONFIG = {
-  deadline: "2026-11-30T23:59:59+09:00",
-  deadlineLabel: "11.30",
-  deadlineSub: "2026 월요일 23:59까지",
+  start: "2027-01-01T00:00:00+09:00",
+  startLabel: "1.1",
+  deadline: "2027-01-31T23:59:59+09:00",
+  deadlineLabel: "1.31",
+  deadlineSub: "2027 일요일 23:59까지",
   arrival: "2027년 2월",
   minShoesTotal: 10,
   supplyRate: 0.7,
@@ -318,6 +320,8 @@ const PRODUCTS = [{"cat":"Shoes Road","model":"M4","ko":"M4 로드 슈즈","msrp
 const $ = (id) => document.getElementById(id);
 const deadline = new Date(CONFIG.deadline);
 const open = () => Date.now() <= deadline.getTime();
+const startAt = new Date(CONFIG.start);
+const started = () => Date.now() >= startAt.getTime();
 const money = (n) => Math.round(n).toLocaleString("ko-KR") + "원";
 const regular = (p) => Math.round(p.msrp * CONFIG.supplyRate);
 const supply = (p) => open() ? Math.round(p.msrp * (p.rate || (1 - CONFIG.preorderMargin))) : regular(p);
@@ -341,7 +345,8 @@ function header() {
   $("fArrival").textContent = CONFIG.arrival;
   $("fDeadline").textContent = CONFIG.deadlineLabel;
   const days = kstDay(deadline.getTime()) - kstDay(Date.now());
-  $("fCountdown").textContent = open() ? CONFIG.deadlineSub + " · " + (days <= 0 ? "오늘 마감" : "D-" + days) : "마감되었습니다";
+  const toStart = kstDay(startAt.getTime()) - kstDay(Date.now());
+  $("fCountdown").textContent = !started() ? CONFIG.deadlineSub + " · " + CONFIG.startLabel + " 주문 시작 (D-" + toStart + ")" : open() ? CONFIG.deadlineSub + " · " + (days <= 0 ? "오늘 마감" : "D-" + days) : "마감되었습니다";
   if (!open()) { $("fBenefit").textContent = "종료"; $("fBenefitSub").textContent = "일반 공급가(소비자가 70%)로 주문"; }
   else { $("fBenefit").textContent = Math.round(CONFIG.preorderMargin * 100) + "%"; $("fBenefitSub").textContent = "Motion·양말 50% · 마감 후 공급가 70%"; }
   $("kakaoLink").href = CONFIG.kakaoUrl;
@@ -467,11 +472,11 @@ function refresh() {
   });
   $("orderOut").value = orderText();
   const filled = (s.shoes + s.acc) > 0 && $("biz").value.trim() && $("person").value.trim() && $("tel").value.trim();
-  const ready = filled && !short;
+  const ready = filled && !short && started();
   $("copyBtn").disabled = !ready;
   const m = $("copyMsg");
   m.className = "msg" + (short ? " bad" : "");
-  m.textContent = short ? "M4, Gran Racer, Gran Tourer III 합계가 최소 수량에 못 미칩니다. 현재 " + moqN + "족, " + need + "족 더 필요합니다." : (ready ? "복사한 주문서를 카카오톡 채널로 보내 주세요." : "거래처 정보와 수량을 입력하면 복사할 수 있습니다.");
+  m.textContent = short ? "M4, Gran Racer, Gran Tourer III 합계가 최소 수량에 못 미칩니다. 현재 " + moqN + "족, " + need + "족 더 필요합니다." : (!started() ? "주문서는 1월 1일부터 보내실 수 있습니다. 지금 입력한 내용은 이 기기에 저장됩니다." : (ready ? "복사한 주문서를 카카오톡 채널로 보내 주세요." : "거래처 정보와 수량을 입력하면 복사할 수 있습니다."));
 }
 
 function goTo(id) {
