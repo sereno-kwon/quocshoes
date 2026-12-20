@@ -1,0 +1,57 @@
+{
+  "updated": "2026-12-20",
+  "source": "루비서플라이 스토어 찾기(rubisupply.com/stores) QUOC 인증 딜러 분류 기준",
+  "types": {
+    "showroom":  { "label": "루비서플라이 쇼룸", "color": "#9b2335", "shape": "square" },
+    "certified": { "label": "QUOC 인증 딜러", "color": "#c9a36a", "shape": "dot" },
+    "carrier":   { "label": "QUOC 취급 매장", "color": "#101114", "shape": "small" }
+  },
+  "dealers": [
+    { "id": "rubiworkshop", "type": "showroom", "name": "루비워크샵", "group": "서울", "area": "서울 반포",
+      "address": "서울특별시 서초구 신반포로 320 루비빌딩", "phone": "02-516-8465",
+      "lat": 37.5049, "lon": 127.0054, "label": "zoom2", "anchor": "end" },
+
+    { "id": "halo", "type": "certified", "name": "헤일로 퍼포먼스 사이클링", "group": "서울", "area": "서울 신사",
+      "address": "서울특별시 강남구 압구정로2길 30", "phone": "0507-1461-2811",
+      "lat": 37.5235, "lon": 127.0215, "label": "zoom2", "anchor": "start" },
+    { "id": "lab306", "type": "certified", "name": "랩 306", "group": "서울", "area": "서울 마포",
+      "address": "서울특별시 마포구 독막로 126-1", "phone": "02-326-0306",
+      "lat": 37.5478, "lon": 126.9228, "label": "zoom2", "anchor": "start" },
+    { "id": "kingbike", "type": "certified", "name": "킹바이크", "group": "경기", "area": "구리",
+      "address": "경기도 구리시 이문안로 115 송림빌딩", "phone": "031-556-2494",
+      "lat": 37.5972, "lon": 127.1431, "label": "zoom", "anchor": "start" },
+    { "id": "sevenbike", "type": "certified", "name": "세븐바이크", "group": "경기", "area": "용인 수지",
+      "address": "경기도 용인시 수지구 현암로 82 대명제스터", "phone": "031-889-6333",
+      "lat": 37.3253, "lon": 127.1067, "label": "zoom", "anchor": "start" },
+    { "id": "reddot", "type": "certified", "name": "레드도트", "group": "대구", "area": "대구 수성",
+      "address": "대구광역시 수성구 파동로 253 수성빌딩", "phone": "053-763-1232",
+      "lat": 35.8083, "lon": 128.6102, "label": "always", "anchor": "start" },
+    { "id": "performer", "type": "certified", "name": "퍼포머바이크", "group": "울산", "area": "울산 북구",
+      "address": "울산광역시 북구 명촌23길 71", "phone": "0507-1493-2555",
+      "lat": 35.5560, "lon": 129.3579, "label": "always", "anchor": "end" },
+    { "id": "adbike", "type": "certified", "name": "에이디 바이크", "group": "경남", "area": "김해",
+      "address": "경상남도 김해시 금관대로1041번길 8", "phone": "010-3218-7597",
+      "lat": 35.2335, "lon": 128.8574, "label": "always", "anchor": "end" },
+    { "id": "bikecabin", "type": "certified", "name": "바이크캐빈", "group": "경남", "area": "하동",
+      "address": "경상남도 하동군 옥종면 내회신길 113-31", "phone": "010-3026-0517",
+      "lat": 35.1400, "lon": 127.9600, "label": "always", "anchor": "end" },
+    { "id": "eteamjang", "type": "certified", "name": "이팀장바이크", "group": "부산", "area": "부산 수영",
+      "address": "부산광역시 수영구 장대골로19번길 42", "phone": "010-2324-0247",
+      "lat": 35.1592, "lon": 129.1127, "label": "always", "anchor": "below" },
+
+    { "id": "dongbumtb", "type": "carrier", "name": "동부엠티비", "group": "인천", "area": "인천 구월",
+      "address": "인천광역시 남동구 구월말로3번길 37 카우빌딩", "phone": "032-472-7277",
+      "lat": 37.4477, "lon": 126.7055 },
+    { "id": "defineworkshop", "type": "carrier", "name": "디파인워크샵", "group": "경기", "area": "수원 영통",
+      "address": "경기도 수원시 영통구 덕영대로1556번길 16 디지털엠파이어빌딩", "phone": "010-7774-3463",
+      "lat": 37.2518, "lon": 127.0702 },
+    { "id": "hwanbike", "type": "carrier", "name": "환바이크", "group": "부산", "area": "부산 수영",
+      "address": "부산광역시 수영구 광안해변로 19", "phone": "0507-1389-3909",
+      "lat": 35.1440, "lon": 129.1170 }
+  ],
+  "recruit": [
+    { "id": "r-capital", "name": "서울·수도권", "lat": 37.47, "lon": 127.00, "r": 30 },
+    { "id": "r-gwangju", "name": "광주", "lat": 35.16, "lon": 126.85, "r": 14 },
+    { "id": "r-busan", "name": "부산", "lat": 35.17, "lon": 129.04, "r": 15 }
+  ]
+}
