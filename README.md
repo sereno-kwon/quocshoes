@@ -20,5 +20,8 @@
 ## 배포
 GitHub Pages: Settings → Pages → Deploy from a branch, main / (root). DNS에 `quoc` CNAME을 `sereno-kwon.github.io`로 추가하고 Custom domain에 `quoc.rubisupply.com`을 넣습니다(CNAME 파일 포함). Cloudflare Pages로 올릴 때도 빌드 없이 루트를 그대로 배포하면 됩니다.
 
-## 검색 최적화
+## 검색 차단
+공급가와 마진이 있는 거래처용 사이트라 모든 페이지에 `noindex,noarchive`를 넣어 구글·네이버 검색에 나오지 않게 합니다(2026-12-30). 새 페이지를 만들 때도 같은 태그를 넣습니다. `robots.txt`로 막으면 검색로봇이 이 태그를 읽지 못하므로 `robots.txt`는 열어 두고, `sitemap.xml`은 이미 잡힌 페이지가 빨리 빠지도록 남겨 둡니다. 주소를 아는 사람은 그대로 볼 수 있습니다.
+
+## 페이지 정보
 canonical, description, Open Graph · 트위터 카드(`images/og.jpg`), 구조화 데이터(Organization, WebPage, 인증 딜러 ItemList), 이미지 alt, `sitemap.xml` · `robots.txt`. 슬라이드·표·딜러 목록은 모두 HTML에 들어 있어 자바스크립트 없이도 보입니다.
